@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AnMusic All-in-One Downloader</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #121212; color: white; text-align: center; padding: 50px 20px; }
+        .container { max-width: 500px; margin: 0 auto; background: #1e1e1e; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+        h2 { color: #00d2ff; }
+        input { width: 90%; padding: 12px; margin: 15px 0; border: none; border-radius: 8px; outline: none; font-size: 16px; text-align: center; }
+        button { background-color: #00d2ff; color: #000; font-weight: bold; padding: 12px 25px; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; width: 95%; transition: 0.3s; }
+        button:hover { background-color: #00a8cc; }
+        #result { margin-top: 20px; font-size: 18px; font-weight: bold; word-break: break-all; }
+        a.download-btn { display: inline-block; background: #28a745; color: white; padding: 10px 20px; text-decoration: none; border-radius: 8px; margin-top: 15px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>AnMusic Downloader</h2>
+        <p>Supports YouTube, Insta, Facebook & more!</p>
+        
+        <input type="text" id="videoUrl" placeholder="🔗 Paste your link here...">
+        <button onclick="fetchDownloadLink()">Get Download Link</button>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        async function fetchDownloadLink() {
+            const urlInput = document.getElementById('videoUrl').value.trim();
+            const resultDiv = document.getElementById('result');
+
+            if (!urlInput) {
+                resultDiv.innerHTML = "<span style='color: #ff4d4d;'>Please enter a valid link!</span>";
+                return;
+            }
+
+            resultDiv.innerHTML = "<span style='color: #ffcc00;'>⏳ Processing... Please wait...</span>";
+
+            try {
+                // हम यहाँ एक बेहतरीन 100% फ्री थर्ड-पार्टी API (Cobalt) का इस्तेमाल कर रहे हैं
+                const response = await fetch("https://api.cobalt.tools/api/json", {
+                    method: "POST",
+                    headers: {
+                        "Accept": "application/json",
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        url: urlInput,
+                        vQuality: "720", // डिफ़ॉल्ट क्वालिटी
+                        isAudioOnly: false // अगर सिर्फ ऑडियो चाहिए तो इसे true कर दें
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data && data.url) {
+                    resultDiv.innerHTML = `
+                        <span style='color: #00ffcc;'>✅ Link Found!</span><br>
+                        <a href="${data.url}" class="download-btn" target="_blank" download>⬇️ Click to Download</a>
+                    `;
+                } else {
+                    resultDiv.innerHTML = "<span style='color: #ff4d4d;'>❌ Failed! Could not extract link.</span>";
+                }
+            } catch (error) {
+                resultDiv.innerHTML = "<span style='color: #ff4d4d;'>❌ Server Error! API might be down.</span>";
+            }
+        }
+    </script>
+
+</body>
+</html>
