@@ -15,7 +15,61 @@
         a.download-btn { display: inline-block; background: #28a745; color: white; padding: 10px 20px; text-decoration: none; border-radius: 8px; margin-top: 15px; }
     </style>
 </head>
-<body>
+<!-- यहाँ से कॉपी करें और </body> के ठीक ऊपर पेस्ट कर दें -->
+<script>
+    async function fetchDownloadLink() {
+        const urlInput = document.getElementById('videoUrl').value.trim();
+        const resultDiv = document.getElementById('result');
+
+        if (!urlInput) {
+            resultDiv.innerHTML = "<span style='color: #ff4d4d;'>Please enter a valid link!</span>";
+            return;
+        }
+
+        resultDiv.innerHTML = "<span style='color: #ffcc00;'>⏳ Processing... Please wait...</span>";
+
+        try {
+            // असली API का लिंक
+            let apiUrl = `https://api.siputzx.my.id/api/d/alldl?url=${encodeURIComponent(urlInput)}`;
+            if (urlInput.includes("youtube") || urlInput.includes("youtu.be")) {
+                apiUrl = `https://api.siputzx.my.id/api/d/ytmp4?url=${encodeURIComponent(urlInput)}`;
+            } else if (urlInput.includes("instagram")) {
+                apiUrl = `https://api.siputzx.my.id/api/d/igdl?url=${encodeURIComponent(urlInput)}`;
+            }
+
+            // CORS Proxy (ब्राउज़र के ब्लॉक को बायपास करने के लिए)
+            const proxyUrl = `https://corsproxy.io/?${encodeURIComponent(apiUrl)}`;
+
+            const response = await fetch(proxyUrl);
+            const data = await response.json();
+
+            let finalDownloadUrl = "";
+
+            if (data?.data?.dl) {
+                finalDownloadUrl = data.data.dl; 
+            } else if (data?.data?.[0]?.url) {
+                finalDownloadUrl = data.data[0].url; 
+            } else if (data?.data?.url) {
+                finalDownloadUrl = data.data.url; 
+            }
+
+            if (finalDownloadUrl) {
+                // डाउनलोड बटन का नया डिज़ाइन
+                resultDiv.innerHTML = `
+                    <span style='color: #00ffcc; font-weight: bold;'>✅ Link Found!</span><br>
+                    <a href="${finalDownloadUrl}" target="_blank" download style="display: inline-block; background: #28a745; color: white; font-weight: bold; padding: 12px 25px; text-decoration: none; border-radius: 8px; margin-top: 15px; transition: 0.3s;">⬇️ Click to Download</a>
+                `;
+            } else {
+                resultDiv.innerHTML = "<span style='color: #ff4d4d;'>❌ Failed! API could not find the video.</span>";
+            }
+        } catch (error) {
+            console.error(error); 
+            resultDiv.innerHTML = "<span style='color: #ff4d4d;'>❌ Error! API blocked or server is busy.</span>";
+        }
+    }
+</script>
+    
+    <body>
 
     <div class="container">
         <h2>AnMusic Downloader</h2>
