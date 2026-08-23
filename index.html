@@ -172,6 +172,50 @@
             resultDiv.innerHTML = "<span style='color: #ff4d4d;'>❌ Network Error! Browser blocked the request or API is busy.</span>";
         }
     }
+<script>
+    async function fetchDownloadLink() {
+        const urlInput = document.getElementById('videoUrl').value.trim();
+        const resultDiv = document.getElementById('result');
+
+        if (!urlInput) {
+            resultDiv.innerHTML = "<span style='color: #ff4d4d;'>Please enter a valid link!</span>";
+            return;
+        }
+
+        resultDiv.innerHTML = "<span style='color: #ffcc00;'>⏳ Processing... Please wait...</span>";
+
+        try {
+            // नई और तगड़ी API (Cobalt Backend)
+            const response = await fetch("https://co.wuk.sh/api/json", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                body: JSON.stringify({
+                    url: urlInput,
+                    vQuality: "720", // 720p क्वालिटी
+                    isAudioOnly: false
+                })
+            });
+
+            const data = await response.json();
+
+            if (data && data.url) {
+                // अगर वीडियो मिल गया, तो सीधा डाउनलोड बटन दिखाओ
+                resultDiv.innerHTML = `
+                    <span style='color: #00ffcc; font-weight: bold;'>✅ Link Found!</span><br>
+                    <a href="${data.url}" target="_blank" download style="display: inline-block; background: #28a745; color: white; font-weight: bold; padding: 12px 25px; text-decoration: none; border-radius: 8px; margin-top: 15px; transition: 0.3s;">⬇️ Click to Download</a>
+                `;
+            } else {
+                resultDiv.innerHTML = "<span style='color: #ff4d4d;'>❌ Failed! API could not generate the link.</span>";
+            }
+        } catch (error) {
+            console.error(error);
+            resultDiv.innerHTML = "<span style='color: #ff4d4d;'>❌ Error! Browser blocked it or API is down.</span>";
+        }
+    }
 </script>
+        
     
 
