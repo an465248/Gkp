@@ -68,7 +68,56 @@
                 resultDiv.innerHTML = "<span style='color: #ff4d4d;'>❌ Server Error! API might be down.</span>";
             }
         }
-    </script>
+    <script>
+    async function fetchDownloadLink() {
+        const urlInput = document.getElementById('videoUrl').value.trim();
+        const resultDiv = document.getElementById('result');
 
-</body>
-</html>
+        if (!urlInput) {
+            resultDiv.innerHTML = "<span style='color: #ff4d4d;'>Please enter a valid link!</span>";
+            return;
+        }
+
+        resultDiv.innerHTML = "<span style='color: #ffcc00;'>⏳ Processing... Please wait...</span>";
+
+        try {
+            // लिंक के हिसाब से ऑटोमैटिक सही API चुनना (CORS Free)
+            let apiUrl = `https://api.siputzx.my.id/api/d/alldl?url=${encodeURIComponent(urlInput)}`;
+            
+            if (urlInput.includes("youtube") || urlInput.includes("youtu.be")) {
+                apiUrl = `https://api.siputzx.my.id/api/d/ytmp4?url=${encodeURIComponent(urlInput)}`;
+            } else if (urlInput.includes("instagram")) {
+                apiUrl = `https://api.siputzx.my.id/api/d/igdl?url=${encodeURIComponent(urlInput)}`;
+            } else if (urlInput.includes("facebook") || urlInput.includes("fb.")) {
+                apiUrl = `https://api.siputzx.my.id/api/d/facebook?url=${encodeURIComponent(urlInput)}`;
+            }
+
+            const response = await fetch(apiUrl);
+            const data = await response.json();
+
+            let finalDownloadUrl = "";
+
+            // अलग-अलग प्लेटफार्म से आए लिंक को सही से सेट करना
+            if (data?.data?.dl) {
+                finalDownloadUrl = data.data.dl; // YouTube के लिए
+            } else if (data?.data?.[0]?.url) {
+                finalDownloadUrl = data.data[0].url; // Instagram/Facebook के लिए
+            } else if (data?.data?.url) {
+                finalDownloadUrl = data.data.url; // All-in-one के लिए
+            }
+
+            if (finalDownloadUrl) {
+                resultDiv.innerHTML = `
+                    <span style='color: #00ffcc;'>✅ Link Found!</span><br>
+                    <a href="${finalDownloadUrl}" class="download-btn" target="_blank" download>⬇️ Click to Download</a>
+                `;
+            } else {
+                resultDiv.innerHTML = "<span style='color: #ff4d4d;'>❌ Failed! Could not extract link. Try another video.</span>";
+            }
+        } catch (error) {
+            resultDiv.innerHTML = "<span style='color: #ff4d4d;'>❌ Network Error! Browser blocked the request or API is busy.</span>";
+        }
+    }
+</script>
+    
+
